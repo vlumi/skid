@@ -32,7 +32,7 @@ that had already been replaced.
 
 ## Conventions
 
-- **Toolchain:** Xcode + Swift 6 in the **Swift 6 language mode** (data races
+- **Toolchain:** Xcode 27.1+ and Swift 6 in the **Swift 6 language mode** (data races
   are compile errors; reach for `@preconcurrency` only for an unannotated Apple
   framework, with the reason beside it), **XcodeGen** (`.xcodeproj` generated,
   gitignored, never committed). The team ID IS committed in `project.yml`
@@ -46,6 +46,16 @@ that had already been replaced.
 - **Lint/format/CI:** pinned SwiftLint + swift-format both
   `--strict`; CI runs lint + core tests (with coverage) + builds. Coverage-
   ignore the view layer; keep testable logic in `SkidCore`.
+- **Folding phones:** built with the iOS 27 SDK, a folding iPhone runs the app
+  at its own size in every posture. Unfolded it gets the big-screen layouts.
+  Folded, the system keeps a **column** beside the safe area for its clock and
+  camera — ordinary screen apart from those occlusions (UIKit's reserved
+  regions report them). `App/DevicePosture` publishes it, gated on a real hinge
+  (`UIHingeInteraction`), not on inset size: other phones' landscape insets
+  carry occlusions too. The race map and any control box that sits wholly below
+  the occlusions use the column's width; anything that would meet the camera
+  keeps to the safe area. The APIs are iOS 27.1 behind `#available`, so the
+  deployment floor is unchanged but the SDK floor is 27.1 (CI runs Xcode 27.2).
 - **Plumbing comes from slipway.** The release lane, the
   generate/build/test/lint/format/clean targets, the App Store listing and
   screenshot sync and the commit-SHA build phase are

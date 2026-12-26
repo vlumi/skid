@@ -168,7 +168,9 @@ struct RetroCheckers: View {
                 }
             }
         }
-        .background(dark)
+        // Not into the safe area: the squares stop at its edge, and a backing
+        // that ran on past them left a blank dark tail beside a side inset.
+        .background(dark, ignoresSafeAreaEdges: [])
         .frame(height: CGFloat(rows) * cell)
         .allowsHitTesting(false)
     }

@@ -14,6 +14,8 @@ The `## vX.Y.Z` heading is written by the release lane too, whenever a release c
 
 ### Unreleased (next build)
 
+- **Made for the iPhone Duo.** Folded, the track and your controls use the whole screen, running beside the camera instead of stopping short of it; unfolded, you get the big-screen layouts — control boxes beside the track, and the editor with its tools docked around the map.
+
 ### build 24 — 2026-10-07
 
 - **The track editor uses a big screen.** On a Mac window or an iPad the tools dock against the track: the selected piece's tools and undo on the left, the modes and the next piece's settings on the right, the next piece below — and the track gets the middle at full height. Phones keep their layout.

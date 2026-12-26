@@ -20,6 +20,7 @@ struct RaceScreen: View {
     /// polygon 60 times a second. See `TrackLayerCache`.
     @State private var trackLayers = TrackLayerCache()
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.devicePosture) private var posture
 
     var body: some View {
         // The GeometryReader must NOT ignore the safe area, or its
@@ -44,13 +45,9 @@ struct RaceScreen: View {
             // out of the control bands and on screen.
             let track = session.race.track
             let strip = game.keyboardDriving ? CouchRig.keyboardBand : nil
-            let base = TrackRenderer.fittedMapRect(
-                trackSize: track.size, in: fullSize, safeInsets: insets, bottomBand: strip)
-            let overhang = TrackRenderer.drawnOverhang(
-                track: track, scale: base.width / track.size.x)
-            let mapRect = TrackRenderer.fittedMapRect(
-                trackSize: track.size, in: fullSize, safeInsets: insets,
-                screenPadding: overhang, bottomBand: strip)
+            let mapRect = TrackRenderer.raceMapRect(
+                track: track, in: fullSize, safeInsets: insets, bottomBand: strip,
+                column: posture.systemColumn)
             TimelineView(.animation) { timeline in
                 // Step the sim on the main actor, then hand the Canvas
                 // plain value copies — its renderer closure is not
@@ -180,7 +177,7 @@ struct RaceScreen: View {
             track: session.race.track, scale: mapRect.width / session.race.track.size.x)
         rig.layout(
             size: size, mapRect: mapRect.grown(by: overhang), safeInsets: safeInsets,
-            dockAtBottom: game.keyboardDriving)
+            dockAtBottom: game.keyboardDriving, column: posture.systemColumn)
         // A no-op every frame after the first: the build happens once, while
         // the race is frozen on the ready gate, so it can never hitch a frame.
         trackLayers.prepare(

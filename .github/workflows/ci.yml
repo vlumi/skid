@@ -11,15 +11,15 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Pin to the same Xcode the project is developed against, which is the
-  # macos-26 image's default. Explicit so CI stays deterministic if the
-  # image's default later changes.
-  XCODE_VERSION: "26.5"
+  # Pin to the Xcode the project is developed against. The folding-phone
+  # layout uses iOS 27.1 APIs, so the SDK floor is 27.1; the xcode-27 image
+  # carries it.
+  XCODE_VERSION: "27.2"
 
 jobs:
   lint:
     name: Lint & format
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
       - uses: maxim-lobanov/setup-xcode@v1
@@ -48,7 +48,7 @@ jobs:
 
   test:
     name: Test core logic
-    runs-on: macos-26
+    runs-on: xcode-27
     permissions:
       contents: read
       # Codecov uploads authenticate via GitHub OIDC — no upload token to
@@ -75,11 +75,16 @@ jobs:
         working-directory: Packages/SkidCore
         run: |
           PROF=$(find .build -name '*.profdata' | head -1)
-          BIN=$(find .build -name 'SkidCorePackageTests.xctest' -type d | head -1)/Contents/MacOS/SkidCorePackageTests
+          # SwiftPM builds one test bundle per test target; coverage needs the
+          # binary of each.
+          OBJECTS=()
+          while IFS= read -r bundle; do
+            OBJECTS+=(-object "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)")
+          done < <(find .build -name '*.xctest' -type d)
           # Exclude build artifacts, tests, and the SwiftUI view layer
           # (SkidKit needs UI automation to exercise) so the figure
           # reflects the unit-tested logic.
-          xcrun llvm-cov export "$BIN" -instr-profile "$PROF" -format=lcov \
+          xcrun llvm-cov export "${OBJECTS[@]}" -instr-profile "$PROF" -format=lcov \
             -ignore-filename-regex='(\.build|Tests)/|SkidKit/' \
             > coverage.lcov
           # Rewrite absolute SF: paths to repo-relative so Codecov maps files
@@ -106,7 +111,7 @@ jobs:
 
   build:
     name: Build app
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
       - uses: maxim-lobanov/setup-xcode@v1

@@ -13,7 +13,7 @@ final class SoundRenderThreadTests: XCTestCase {
         let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1))
         let state = SoundEngine.State()
         state.beep(hz: 880, gain: 1)
-        nonisolated(unsafe) let engine = AVAudioEngine()
+        let engine = AVAudioEngine()
         try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 1024)
         let node = SoundEngine.makeSourceNode(sampleRate: rate, state: state)
         engine.attach(node)
