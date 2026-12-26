@@ -14,7 +14,11 @@ extension CouchGame {
         let fleet = aiFleet
         let keys = keyboardSource(humans: humans)
         return { [weak rig] player, race in
-            guard player.rawValue < humans else { return fleet.input(for: player, in: race) }
+            // A seat with a driver in the fleet is the AI's — every seat past the
+            // humans, and a human's own when a demo run hands it over.
+            guard player.rawValue < humans, fleet.drivers[player] == nil else {
+                return fleet.input(for: player, in: race)
+            }
             if let keys { return keys(player.rawValue, player, race) }
             guard let rig, rig.players.indices.contains(player.rawValue) else { return .coast }
             let controls = rig.players[player.rawValue]

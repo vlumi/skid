@@ -65,8 +65,15 @@ that had already been replaced.
   it records. A fix goes into slipway, gets released there, and comes back with
   `make slipway-update V=vX.Y.Z`. Skid's own plumbing stays in the `Makefile`
   (the build switches `EXPERIMENTAL=1` / `NO_TUNING=1` / `STRICT=1`, running
-  the apps, the generated icon and audio); to extend a slipway target, add a
-  prerequisite there, never redefine it.
+  the apps, the generated icon and audio, screenshot capture); to extend a
+  slipway target, add a prerequisite there, never redefine it.
+- **Store screenshots** are captured, not staged by hand: `make shots
+  PLATFORM=iphone|duo|ipad` walks `Scripts/asc/shots.json`, where each shot
+  carries its own launch arguments (and the folding phone's posture), and
+  writes `shots/<platform>/<shot>-<platform>.png` at the store's sizes. Every
+  shot starts from a fresh install on the simulator, so it wipes the app's
+  data there. A new shot is a new entry in that file — add a launch argument
+  (`CouchLaunchArguments`) if the screen can't be reached by the existing ones.
 - **PRs:** branch off `main`, one focused change; `Co-Authored-By: <model>
   <noreply@anthropic.com>` trailer; a user-facing PR writes its own CHANGELOG
   bullet; wait for Codecov before merging.

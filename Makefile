@@ -3,8 +3,8 @@
 # The shared targets — generate, build, test, lint, the release lane, the App
 # Store listing and screenshot sync — come from slipway (Scripts/slipway,
 # configured by slipway.yml; see its README.md). This Makefile adds Skid's own:
-# the build switches, running the apps, and the generated assets. Run `make`
-# (or `make help`) to list them all.
+# the build switches, running the apps, screenshot capture, and the generated
+# assets. Run `make` (or `make help`) to list them all.
 
 include Scripts/slipway/slipway.mk
 
@@ -63,3 +63,10 @@ run-iphone: $(SLIPWAY_XCODEPROJ)  ## Build + launch on an iPhone simulator (DEVI
 .PHONY: run-ipad
 run-ipad: $(SLIPWAY_XCODEPROJ)  ## Build + launch on an iPad simulator (DEVICE="Air" / "13-inch" to pick)
 	@Scripts/run-ios.sh ipad "$(DEVICE)"
+
+##@ Screenshots
+##~ The shot list and how each is staged: Scripts/asc/shots.json. Then make asc-screenshots → -apply
+
+.PHONY: shots
+shots: $(SLIPWAY_XCODEPROJ)  ## Capture the store screenshots: PLATFORM=iphone|duo|ipad [ONLY=<shot>] (wipes the app's data on that simulator)
+	@Scripts/shoot.sh

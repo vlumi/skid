@@ -18,10 +18,12 @@ import SwiftUI
 ///     -skid-share            open the first track's share sheet (with the library)
 ///     (a shared link is testable with `simctl openurl`, which needs no argument)
 ///     -skid-edit             open the editor canvas
+///     -skid-edit-track ID    ...on a copy of that built-in (with -skid-edit)
 ///     -skid-levels           start the editor's Levels mode on (with -skid-edit)
 ///     -skid-testdrive        go straight into an editor test drive (with -skid-edit)
 ///     -skid-pro              put every seat on Pro controls
 ///     -skid-autostart        start the race, past the ready gate
+///     -skid-demo-drive       the AI drives the human seats too (with -skid-autostart)
 ///     -skid-tuning           open the tuning panel (simctl cannot shake)
 ///     -skid-settings         open the settings sheet
 ///     -skid-about            open the about sheet
@@ -56,7 +58,7 @@ extension CouchGame {
         // The editor canvas, for the same reason `-skid-setup` exists: it is
         // several taps in and `simctl` cannot tap.
         if arguments.contains("-skid-edit") {
-            phase = .editing
+            openEditor(from: arguments)
         }
         // The track library, one level above the editor.
         if arguments.contains("-skid-tracks-library") {
@@ -75,11 +77,32 @@ extension CouchGame {
             schemes = Array(repeating: .pro, count: schemes.count)
         }
         if arguments.contains("-skid-autostart") {
-            startRace()
-            // Screenshots/tests want a running race, not the ready gate.
-            session?.started = true
+            autostart(demoDrive: arguments.contains("-skid-demo-drive"))
         }
+    }
 
+    /// `-skid-edit`, on a copy of `-skid-edit-track ID`'s built-in when one is
+    /// named: an empty canvas says nothing in a screenshot.
+    private func openEditor(from arguments: [String]) {
+        if let index = arguments.firstIndex(of: "-skid-edit-track"),
+            index + 1 < arguments.count,
+            let builtin = TrackLibrary.builtins.first(where: { $0.id == arguments[index + 1] })
+        {
+            _ = startFrom(code: builtin.code, name: builtin.name)
+        }
+        phase = .editing
+    }
+
+    /// `-skid-autostart`: a running race, not the ready gate. With `demoDrive`
+    /// the AI takes the human seats too — a seat nobody is holding sits on the
+    /// grid while the field drives off, which is no race to photograph.
+    private func autostart(demoDrive: Bool) {
+        startRace()
+        session?.started = true
+        guard demoDrive else { return }
+        for seat in 0..<humanCount {
+            aiFleet.drivers[PlayerID(seat)] = AIDriver.make(aiDifficulty, gridIndex: seat)
+        }
     }
 
     /// `-skid-mode NAME`, or nil when absent or unrecognized — an unknown name leaves the
