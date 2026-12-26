@@ -113,7 +113,8 @@ Twenty-five of the app's twenty-eight persisted settings are `skid.sim.*`,
 `skid.aim.*` and friends: dials for on-device A/B tests, not player settings.
 
 ```sh
-make build-ios NO_TUNING=1         # a build without them (the production release)
+make build-ios NO_TUNING=1         # a build without them
+make release   NO_TUNING=1         # the production release, when it comes
 make test      NO_TUNING=1         # tests, with the identity path compiled in
 
 SKID_NO_TUNING=1 swift build       # the package directly

@@ -22,6 +22,16 @@ struct AboutView: View {
         }
     }
 
+    /// The version with the build's git commit after it, for the credits: the commit is
+    /// stamped into the bundled plist by Scripts/slipway/embed-commit-sha.sh ("-dirty"
+    /// when built off uncommitted changes), so a build names its exact source.
+    static var versionDetail: String {
+        guard let commit = Bundle.main.infoDictionary?["GitCommitSHA"] as? String else {
+            return versionLine
+        }
+        return "\(versionLine) · \(commit)"
+    }
+
     /// Its own keyboard focus: arrows move inside the sheet while it is up.
     var body: some View { sheetBody.menuFocusScope() }
 
@@ -88,7 +98,7 @@ struct AboutView: View {
                 .foregroundStyle(Retro.inkSoft)
                 .frame(maxWidth: .infinity, alignment: .leading)
             creditRow(Text("Made by", bundle: .module), Text(verbatim: "Ville Misaki"))
-            creditRow(Text("Version", bundle: .module), Text(verbatim: AboutView.versionLine))
+            creditRow(Text("Version", bundle: .module), Text(verbatim: AboutView.versionDetail))
         }
         .retroPanel()
     }

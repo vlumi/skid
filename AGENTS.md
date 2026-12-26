@@ -46,6 +46,17 @@ that had already been replaced.
 - **Lint/format/CI:** pinned SwiftLint + swift-format both
   `--strict`; CI runs lint + core tests (with coverage) + builds. Coverage-
   ignore the view layer; keep testable logic in `SkidCore`.
+- **Plumbing comes from slipway.** The release lane, the
+  generate/build/test/lint/format/clean targets, the App Store listing and
+  screenshot sync and the commit-SHA build phase are
+  [slipway](https://github.com/vlumi/slipway)'s, carried as a pinned copy in
+  `Scripts/slipway/` and configured by `slipway.yml`; its README is the
+  reference. **Never edit the copy** — CI fails if it differs from the version
+  it records. A fix goes into slipway, gets released there, and comes back with
+  `make slipway-update V=vX.Y.Z`. Skid's own plumbing stays in the `Makefile`
+  (the build switches `EXPERIMENTAL=1` / `NO_TUNING=1` / `STRICT=1`, running
+  the apps, the generated icon and audio); to extend a slipway target, add a
+  prerequisite there, never redefine it.
 - **PRs:** branch off `main`, one focused change; `Co-Authored-By: <model>
   <noreply@anthropic.com>` trailer; a user-facing PR writes its own CHANGELOG
   bullet; wait for Codecov before merging.
