@@ -6,15 +6,10 @@ import SkidCore
 /// in `TrackLibraryBook` in the core, where it is tested.
 @MainActor
 public final class TrackLibraryFile {
-    private let url: URL
+    let url: URL
 
     public init(filename: String = "tracks.json") {
-        let base =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first ?? FileManager.default.temporaryDirectory
-        let directory = base.appendingPathComponent("Skid", isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        self.url = directory.appendingPathComponent(filename)
+        self.url = SkidStorage.directory.appendingPathComponent(filename)
     }
 
     /// An unreadable or absent file gives an empty library rather than an

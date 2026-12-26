@@ -23,13 +23,8 @@ enum ResetAllData {
     /// Every `UserDefaults` key this app owns starts with this.
     static let keyPrefix = "skid."
 
-    /// The Application Support directory the files live in.
-    static func directory() -> URL {
-        let base =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first ?? FileManager.default.temporaryDirectory
-        return base.appendingPathComponent("Skid", isDirectory: true)
-    }
+    /// The directory the files live in.
+    static func directory() -> URL { SkidStorage.directory }
 
     /// Delete the stored files and every `skid.` default.
     ///

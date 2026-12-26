@@ -10,18 +10,13 @@ import SkidCore
 /// the app starting — a guest can always race, which is the whole point of guests.
 @MainActor
 public final class ProfileFile {
-    private let url: URL
+    let url: URL
 
     /// `filename` is injectable for the same reason `TrackLibraryFile`'s is: a fixed
     /// path is process-wide state, and tests that shared one profile file would leak
     /// identities between methods.
     public init(filename: String = "profiles.json") {
-        let base =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first ?? FileManager.default.temporaryDirectory
-        let directory = base.appendingPathComponent("Skid", isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        self.url = directory.appendingPathComponent(filename)
+        self.url = SkidStorage.directory.appendingPathComponent(filename)
     }
 
     public func load() -> ProfileBook {

@@ -142,10 +142,7 @@ final class CountdownBeepGateTests: XCTestCase {
 
     override func tearDown() async throws {
         try await super.tearDown()
-        let base =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first ?? FileManager.default.temporaryDirectory
-        let directory = base.appendingPathComponent("Skid", isDirectory: true)
+        let directory = SkidStorage.directory
         let files = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
         for file in files where file.hasPrefix("test-") {
             try? FileManager.default.removeItem(at: directory.appendingPathComponent(file))

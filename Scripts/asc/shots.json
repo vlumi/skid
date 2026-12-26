@@ -1,5 +1,5 @@
 {
-  "_comment": "The App Store carousel order (make asc-screenshots, Scripts/slipway) and how each shot is staged (make shots, Scripts/shoot.sh): `args` are the app's launch arguments, `wait` the seconds to let the scene play before the capture, `duo` the iPhone Duo's posture for it — Closed is the folded screen held upright, Open the unfolded one on its side.",
+  "_comment": "The App Store carousel order (make asc-screenshots, Scripts/slipway) and how each shot is staged (make shots, Scripts/shoot.sh): `args` are the app's launch arguments, `wait` the seconds to let the scene play before the capture, `duo` the iPhone Duo's posture for it — Closed is the folded screen held upright, Open the unfolded one on its side. `platforms` keeps a shot to those sets: four seats need four pairs of hands on glass, and a keyboard seats two.",
   "store": ["race", "couch", "four-up", "editor", "tracks", "tournament"],
   "shots": {
     "race": {
@@ -15,7 +15,8 @@
     "four-up": {
       "args": ["-skid-track", "clover", "-skid-players", "4", "-skid-ai", "0", "-skid-autostart", "-skid-demo-drive"],
       "wait": 10,
-      "duo": "Open"
+      "duo": "Open",
+      "platforms": ["iphone", "duo", "ipad"]
     },
     "editor": {
       "args": ["-skid-edit", "-skid-edit-track", "clover"],

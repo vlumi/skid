@@ -68,5 +68,5 @@ run-ipad: $(SLIPWAY_XCODEPROJ)  ## Build + launch on an iPad simulator (DEVICE="
 ##~ The shot list and how each is staged: Scripts/asc/shots.json. Then make asc-screenshots → -apply
 
 .PHONY: shots
-shots: $(SLIPWAY_XCODEPROJ)  ## Capture the store screenshots: PLATFORM=iphone|duo|ipad [ONLY=<shot>] (wipes the app's data on that simulator)
+shots: $(SLIPWAY_XCODEPROJ)  ## Capture the store screenshots: PLATFORM=iphone|duo|ipad|mac [ONLY=<shot>] (wipes the app's data on that simulator; the Mac's is left alone)
 	@Scripts/shoot.sh

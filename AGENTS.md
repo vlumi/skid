@@ -56,6 +56,10 @@ that had already been replaced.
   the occlusions use the column's width; anything that would meet the camera
   keeps to the safe area. The APIs are iOS 27.1 behind `#available`, so the
   deployment floor is unchanged but the SDK floor is 27.1 (CI runs Xcode 27.2).
+- **Where data lives:** `SkidStorage.directory` is the only place that
+  decides — `Application Support/Skid` for the app, a temporary folder for any
+  test process, `SKID_DATA_DIR` when set. Never resolve Application Support
+  anywhere else: tests that did rewrote the developer's real track library.
 - **Plumbing comes from slipway.** The release lane, the
   generate/build/test/lint/format/clean targets, the App Store listing and
   screenshot sync and the commit-SHA build phase are
@@ -68,11 +72,13 @@ that had already been replaced.
   the apps, the generated icon and audio, screenshot capture); to extend a
   slipway target, add a prerequisite there, never redefine it.
 - **Store screenshots** are captured, not staged by hand: `make shots
-  PLATFORM=iphone|duo|ipad` walks `Scripts/asc/shots.json`, where each shot
+  PLATFORM=iphone|duo|ipad|mac` walks `Scripts/asc/shots.json`, where each shot
   carries its own launch arguments (and the folding phone's posture), and
   writes `shots/<platform>/<shot>-<platform>.png` at the store's sizes. Every
   shot starts from a fresh install on the simulator, so it wipes the app's
-  data there. A new shot is a new entry in that file — add a launch argument
+  data there. The Mac set leaves the real app's data alone: the shots app is
+  built under its own bundle id and keeps its files in a throwaway folder;
+  it needs Screen Recording and Accessibility permission for the terminal. A new shot is a new entry in that file — add a launch argument
   (`CouchLaunchArguments`) if the screen can't be reached by the existing ones.
 - **PRs:** branch off `main`, one focused change; `Co-Authored-By: <model>
   <noreply@anthropic.com>` trailer; a user-facing PR writes its own CHANGELOG

@@ -22,10 +22,7 @@ final class SeatIdentityTests: XCTestCase {
 
     override func tearDown() {
         super.tearDown()
-        let base =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first ?? FileManager.default.temporaryDirectory
-        let directory = base.appendingPathComponent("Skid", isDirectory: true)
+        let directory = SkidStorage.directory
         for file in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [] {
             if file.hasPrefix("test-profiles-") || file.hasPrefix("test-lib-") {
                 try? FileManager.default.removeItem(at: directory.appendingPathComponent(file))
