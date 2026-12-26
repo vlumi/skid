@@ -68,29 +68,16 @@ xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || true
 # Build for the generic simulator destination (robust — no per-device matching),
 # then install the product to the chosen sim.
 echo "Building Skid-iOS..."
-# Unfinished editor chrome is off unless asked for, DEBUG included — an ordinary
-# debug build is the one being driven while testing everything else. Resolved by
-# Xcode at build time, so nothing on disk changes. See
-# docs/experimental-features.md.
-# A plain STRING, not an array: macOS ships bash 3.2, where "${arr[@]}" on an
-# empty array counts as unbound under `set -u` and aborts the script. The value
-# is a single shell word with no spaces, so word-splitting it is safe here.
-experimental=""
-if [ "${EXPERIMENTAL:-0}" = "1" ]; then
-    experimental="SKID_EXPERIMENTAL_FLAG=SKID_EXPERIMENTAL"
-    echo "Experimental features: ON"
-fi
-
+# EXPERIMENTAL=1 / NO_TUNING=1 reach this build from the Makefile, as an
+# xcconfig in XCODE_XCCONFIG_FILE (see the build switches there).
 xcodebuild -project Skid.xcodeproj -scheme Skid-iOS \
     -destination "generic/platform=iOS Simulator" \
     -derivedDataPath "$derived" -configuration Debug build \
-    ${experimental} \
     >/dev/null 2>&1 || {
     echo "build failed; re-running with full output:" >&2
     xcodebuild -project Skid.xcodeproj -scheme Skid-iOS \
         -destination "generic/platform=iOS Simulator" \
-        -derivedDataPath "$derived" -configuration Debug build \
-        ${experimental}
+        -derivedDataPath "$derived" -configuration Debug build
     exit 1
 }
 
