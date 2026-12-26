@@ -5,6 +5,34 @@ import SwiftUI
 /// Split out of `TrackRenderer` on the file-length limit; a coherent seam,
 /// since everything here is layout arithmetic and nothing draws.
 extension TrackRenderer {
+    /// **The race's map rect**: fitted once to learn the scale, then refitted
+    /// with room for the drawn overflow (widened decks, shadows) so a tall
+    /// track's paint stays out of the control bands and on screen.
+    ///
+    /// `column`: a folding device's system column is a side safe-area inset,
+    /// but ordinary screen below its camera and clock. When the map fitted
+    /// WITHOUT that inset — paint included — clears them, that wider fit is
+    /// the answer; otherwise the map stays inside the safe area.
+    static func raceMapRect(
+        track: Track, in screen: CGSize, safeInsets: EdgeInsets, bottomBand: CGFloat? = nil,
+        column: SystemColumn? = nil
+    ) -> CGRect {
+        func fit(_ insets: EdgeInsets) -> (map: CGRect, painted: CGRect) {
+            let base = fittedMapRect(
+                trackSize: track.size, in: screen, safeInsets: insets, bottomBand: bottomBand)
+            let overhang = drawnOverhang(track: track, scale: base.width / track.size.x)
+            let map = fittedMapRect(
+                trackSize: track.size, in: screen, safeInsets: insets,
+                screenPadding: overhang, bottomBand: bottomBand)
+            return (map, map.grown(by: overhang))
+        }
+        if let column {
+            let wide = fit(column.relaxing(safeInsets))
+            if column.clears(wide.painted) { return wide.map }
+        }
+        return fit(safeInsets).map
+    }
+
     /// Where the track sits on screen — the one primitive the renderer, the
     /// pause button, and the control-band layout all key off.
     ///

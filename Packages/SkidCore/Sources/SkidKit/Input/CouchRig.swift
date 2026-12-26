@@ -109,6 +109,7 @@ public final class CouchRig {
     private var lastMapRect: CGRect = .zero
     private var lastInsets = EdgeInsets()
     private var lastDock = false
+    private var lastColumn: SystemColumn?
 
     /// `seats` names the cars these bands drive, defaulting to `0..<n` for a couch
     /// race where the local players ARE the whole field.
@@ -144,14 +145,20 @@ public final class CouchRig {
     /// band goes along the bottom edge, side by side, whatever the screen's
     /// shape. (Pair it with `fittedMapRect(bottomBand:)`, which leaves the
     /// strip.)
-    public func layout(
+    ///
+    /// `column`: a folding device's system column (see `DevicePosture`). It
+    /// is a side safe-area inset, but ordinary screen below the camera and
+    /// clock — so a box that sits wholly in its free span keeps its content
+    /// all the way to that screen edge instead of stopping at the inset.
+    func layout(
         size: CGSize, mapRect: CGRect, safeInsets: EdgeInsets = EdgeInsets(),
-        dockAtBottom: Bool = false
+        dockAtBottom: Bool = false, column: SystemColumn? = nil
     ) {
         guard
             size != lastSize || mapRect != lastMapRect || safeInsets != lastInsets
-                || dockAtBottom != lastDock
+                || dockAtBottom != lastDock || column != lastColumn
         else { return }
+        lastColumn = column
         lastDock = dockAtBottom
         lastSize = size
         lastMapRect = mapRect
@@ -167,7 +174,8 @@ public final class CouchRig {
                 ? sideBands(size: size, mapRect: mapRect, safeInsets: safeInsets)
                 : portraitBands(size: size, mapRect: mapRect, safeInsets: safeInsets)
         for (index, player) in players.enumerated() where index < bands.count {
-            player.setZone(bands[index].box, content: bands[index].content, up: bands[index].up)
+            let band = bands[index].reaching(into: column)
+            player.setZone(band.box, content: band.content, up: band.up)
         }
     }
 
@@ -291,6 +299,22 @@ public final class CouchRig {
         var box: CGRect
         var content: CGRect
         var up: Vec2
+
+        /// This band with its content run out to the screen edge on the
+        /// column's side, when the whole box lies in the column's free span.
+        func reaching(into column: SystemColumn?) -> Band {
+            guard let column, column.free.lowerBound <= box.minY, box.maxY <= column.free.upperBound
+            else { return self }
+            var band = self
+            switch column.side {
+            case .left:
+                band.content.size.width = content.maxX - box.minX
+                band.content.origin.x = box.minX
+            case .right:
+                band.content.size.width = box.maxX - content.minX
+            }
+            return band
+        }
     }
 
     public func touchBegan(id: TouchID, at location: Vec2) {
