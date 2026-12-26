@@ -33,15 +33,10 @@ struct SetupMemory: Codable {
 /// reason: a fixed path is process-wide state.
 @MainActor
 public final class SetupFile {
-    private let url: URL
+    let url: URL
 
     public init(filename: String = "setup.json") {
-        let base =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first ?? FileManager.default.temporaryDirectory
-        let directory = base.appendingPathComponent("Skid", isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        self.url = directory.appendingPathComponent(filename)
+        self.url = SkidStorage.directory.appendingPathComponent(filename)
     }
 
     func load() -> SetupMemory? {

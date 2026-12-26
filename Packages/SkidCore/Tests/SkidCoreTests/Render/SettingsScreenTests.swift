@@ -22,10 +22,7 @@ final class SettingsScreenTests: XCTestCase {
 
     override func tearDown() {
         super.tearDown()
-        let base =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first ?? FileManager.default.temporaryDirectory
-        let directory = base.appendingPathComponent("Skid", isDirectory: true)
+        let directory = SkidStorage.directory
         let files = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
         for file in files where file.hasPrefix("test-") {
             try? FileManager.default.removeItem(at: directory.appendingPathComponent(file))
@@ -84,10 +81,7 @@ final class TrackShelfNavigationTests: XCTestCase {
 
     override func tearDown() {
         super.tearDown()
-        let base =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first ?? FileManager.default.temporaryDirectory
-        let directory = base.appendingPathComponent("Skid", isDirectory: true)
+        let directory = SkidStorage.directory
         let files = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
         for file in files where file.hasPrefix("test-") {
             try? FileManager.default.removeItem(at: directory.appendingPathComponent(file))
